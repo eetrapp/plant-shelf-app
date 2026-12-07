@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Plant Shelf</title>
+<meta name="theme-color" content="#1f4d36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plants">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#17241b,#e6efe7);--mute:light-dark(#5b6b60,#9db0a2);
+--leaf:light-dark(#1f4d36,#163a29);--leaf2:light-dark(#2f6b4b,#4d9a70);--line:light-dark(#dfe7e0,#25342a);
+--card:light-dark(#f5f8f4,#16211a);--water:light-dark(#1f6fc2,#6eb2ff);--due:#d7f26b;--warn:light-dark(#b3361e,#ff8a70);
+--chip:light-dark(#e8f0e9,#1f2e24)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+header{background:var(--leaf);color:#f2f7ef;padding:calc(22px + env(safe-area-inset-top)) max(5vw,16px) 0}
+header .row{max-width:1100px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{font-size:clamp(32px,6vw,46px)}
+header p{margin:4px 0 0;color:#cfe3d3}
+.sum{display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.sum .pill{background:#ffffff1f;color:#fff;font-size:15px;padding:6px 14px;text-decoration:none}
+.sum .pill.hot{background:var(--due);color:#1b2a10}
+nav{max-width:1100px;margin:18px auto 0;display:flex;gap:4px}
+nav a{color:#d9eadc;text-decoration:none;padding:12px clamp(10px,3vw,18px);white-space:nowrap;border-radius:12px 12px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:22px max(5vw,16px) calc(110px + env(safe-area-inset-bottom))}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar input{flex:1 1 220px}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg)}
+textarea{min-height:80px;resize:vertical}
+.btn{min-height:44px;border:0;border-radius:12px;padding:10px 18px;font-weight:600;background:var(--leaf2);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn.water{background:var(--water);color:#fff}
+.btn.danger{background:transparent;color:var(--warn);border:1.5px solid currentColor}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:start;position:relative}
+.tag .ph{width:76px;height:76px;border-radius:14px;overflow:hidden;background:var(--chip);display:grid;place-items:center}
+.tag .ph img{width:100%;height:100%;object-fit:cover}
+.tag h3{font-size:21px}
+.tag .sp{color:var(--mute);font-size:14px;margin:2px 0 8px}
+.tag .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag .open{position:absolute;inset:0;border:0;background:none;border-radius:18px}
+.tag .acts .btn,.tag .acts .pill{position:relative;z-index:1}
+.st-over{background:#ffe1d8;color:#8a2410}.st-today{background:var(--due);color:#1b2a10}.st-soon{background:#dcebff;color:#14457a}.st-ok{background:var(--chip);color:var(--ink)}.st-none{background:var(--chip);color:var(--mute)}
+.health{font-size:13px;font-weight:600;padding:2px 10px}
+.h-Thriving{background:#d8f3dc;color:#1b5e2b}.h-OK{background:var(--chip);color:var(--ink)}.h-Recovering{background:#fff1c2;color:#6b4e00}.h-Struggling{background:#ffe1d8;color:#8a2410}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:26px;text-align:center}
+.empty h2{font-size:28px;margin-bottom:6px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.chk{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chk input{width:18px;min-height:18px;margin:0}
+.lib{display:grid;gap:10px}
+.sp-card{border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.sp-card summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;min-height:56px}
+.sp-card summary::-webkit-details-marker{display:none}
+.sp-card summary h3{font-size:20px}
+.sp-card summary .lt{color:var(--mute);font-size:14px;font-style:italic}
+.sp-card summary .grow{flex:1}
+.sp-body{padding:0 16px 16px}
+.care{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:8px 0 12px}
+.care div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.care b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chips span,.chips button{background:var(--chip);border:0;border-radius:999px;padding:5px 12px;font-size:14px}
+.chips button{min-height:36px}
+.chips button[aria-pressed=true]{background:var(--leaf2);color:#fff}
+ul.probs{margin:4px 0 12px;padding-left:20px}
+.tox{font-weight:600}.tox.bad{color:var(--warn)}.tox.good{color:var(--leaf2)}
+.sheet-bg{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet-bg.on{display:flex}
+.sheet{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px max(4vw,16px) calc(28px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@media(min-width:760px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sheet h2{font-size:28px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--chip);font-size:22px;flex:none}
+.f{display:grid;gap:12px}
+.f label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.hero{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:12px}
+.hero .ph{width:120px;height:120px;border-radius:18px;overflow:hidden;background:var(--chip);display:grid;place-items:center}
+.hero .ph img{width:100%;height:100%;object-fit:cover}
+.log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.log li{border-left:4px solid var(--leaf2);background:var(--card);padding:8px 12px;border-radius:0 10px 10px 0;display:flex;gap:10px;justify-content:space-between}
+.log li.t-water{border-color:var(--water)}.log li.t-issue{border-color:var(--warn)}
+.log time{font-size:13px;color:var(--mute);white-space:nowrap;display:block}
+.log .del{border:0;background:none;color:var(--mute);font-size:20px;width:36px;height:36px;flex:none}
+section+section{margin-top:22px}
+h4{margin:18px 0 6px;font-size:15px;text-transform:none;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:30;max-width:92vw}
+.toast.on{display:flex}.toast button{background:none;border:0;color:var(--due);font-weight:700;min-height:36px}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}@media(min-width:760px){.wgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.log li.t-feed{border-color:#b58a00}.log li.t-change{border-color:var(--water)}
+.fab{position:fixed;right:max(5vw,16px);bottom:calc(20px + env(safe-area-inset-bottom));z-index:10;box-shadow:0 6px 20px #0004;border-radius:999px;padding:14px 22px}
+.backup{margin-top:32px;border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--card);scroll-margin-top:16px}
+.backup h3{font-size:21px;margin-bottom:4px}
+.backup .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div><h1>My plant shelf</h1><p id="sub">Watering, care and health notes for every plant.</p></div>
+    <div class="sum" id="sum"></div>
+  </div>
+  <nav><a href="#plants" id="t-plants">My plants</a><a href="#library" id="t-library">Plant library</a><a href="#sunlight" id="t-windows">Sunlight</a></nav>
+</header>
+<main>
+  <div id="v-plants"></div>
+  <div id="v-library" hidden>
+    <div class="bar"><input id="q" type="search" placeholder="Search, e.g. pothos, pet-safe, low light, water" aria-label="Search the plant library"></div>
+    <p class="note" style="margin-top:-6px">Watering and feeding intervals are starting points. In winter most plants drink less and need no fertilizer, so check the soil before you water. Window advice assumes a window with no trees or buildings blocking it.</p>
+    <div class="lib" id="lib"></div>
+  </div>
+  <div id="v-windows" hidden></div>
+  <section class="backup" id="backup" aria-labelledby="bk-h">
+    <h3 id="bk-h">Backup</h3>
+    <p class="note" id="store" style="margin:0">Loading…</p>
+    <div class="btns"><button class="btn sm" id="bk-exp" type="button">Save a backup</button><label class="btn ghost sm" for="bk-imp">Restore from a backup</label><input type="file" id="bk-imp" accept=".json,application/json" hidden></div>
+  </section>
+</main>
+<button class="btn fab" id="fab">+ Add plant</button>
+<div class="sheet-bg" id="bg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="leaf" viewBox="0 0 64 64"><path d="M32 58V30" stroke="#2f6b4b" stroke-width="3" fill="none"/><path d="M32 34C16 34 8 22 10 8c14 0 24 10 22 26z" fill="#4d9a70"/><path d="M32 30c14 0 22-10 20-22-12 0-21 8-20 22z" fill="#2f6b4b"/><path d="M32 34 16 16M32 30 46 14" stroke="#d8f3dc" stroke-width="1.5" fill="none" opacity=".7"/><path d="M20 50h24l-3 10H23z" fill="#c26a44"/></symbol>
+</defs></svg>
+<script>
+{
+const LIB=[
+{id:"pothos",name:"Pothos",latin:"Epipremnum aureum",vars:["Golden","Marble Queen","Neon","N'Joy","Pearls and Jade","Manjula","Global Green","Cebu Blue"],light:"Bright indirect light is best. Tolerates low light but variegation fades.",water:"Water when the top 2 inches (5 cm) are dry. Drooping leaves mean it is thirsty.",days:8,humidity:"Average home humidity is fine.",soil:"Regular well-draining potting mix with some perlite.",toxic:true,problems:["Yellow leaves: usually overwatering","Brown crispy edges: too dry or low humidity","Leggy vines: needs more light, pinch back to bush out"],tip:"Cuttings root easily in water."},
+{id:"scindapsus",name:"Silk pothos (Scindapsus)",latin:"Scindapsus pictus / treubii",vars:["Silvery Ann","Exotica","Argyraeus","Jade Satin","Moonlight","Dark Form"],light:"Medium to bright indirect light. Avoid direct afternoon sun.",water:"Let the top half of the soil dry out. Leaves curl inward when it needs water.",days:10,humidity:"Prefers 50%+ but adapts to average rooms.",soil:"Chunky airy mix: potting soil plus orchid bark and perlite.",toxic:true,problems:["Curling leaves: thirsty","Yellowing and mushy stems: root rot from overwatering","Slow growth: low light"],tip:"More forgiving of dry soil than of wet soil."},
+{id:"monstera",name:"Monstera",latin:"Monstera deliciosa",vars:["Deliciosa (classic)","Thai Constellation","Albo variegata","Borsigiana","Monstera adansonii (Swiss cheese vine)","Monstera minima (Rhaphidophora tetrasperma)"],light:"Bright indirect light. More light gives more leaf splits.",water:"Water when the top 2 to 3 inches are dry.",days:9,humidity:"Likes 50%+; brown edges in very dry air.",soil:"Chunky aroid mix: potting soil, bark, perlite.",toxic:true,problems:["No splits in leaves: not enough light or still young","Yellow lower leaves: overwatering","Brown spots with yellow halo: fungal or overwatering","Aerial roots everywhere: normal, give it a moss pole"],tip:"Give it a pole to climb for bigger leaves."},
+{id:"pinguicula",name:"Butterwort",latin:"Pinguicula",vars:["Mexican butterwort (P. moranensis)","P. gigantea","P. 'Tina'","P. esseriana","P. agnata","P. cyclosecta"],light:"Bright light: an east or south window or a grow light. Leaves turn pinkish in strong light, which is fine.",water:"Use distilled, rain or RO water only, never tap. Keep soil lightly moist in the growing season. Mexican types make small succulent winter leaves; then water sparingly and let it dry between waterings.",days:5,humidity:"Average to moderate humidity.",soil:"Mineral, nutrient-free mix: perlite, sand, vermiculite, a little peat. No fertilizer or regular potting soil.",toxic:false,problems:["Leaves lose stickiness: too little light or humidity","Black or rotting crown: soggy soil in winter","Brown leaf tips: minerals from tap water"],tip:"It catches gnats on its sticky leaves, so no feeding is needed."},
+{id:"aloe",name:"Aloe",latin:"Aloe vera and relatives",vars:["Aloe vera","Aloe 'Christmas Carol'","Tiger aloe (Gonialoe variegata)","Lace aloe (Aristaloe aristata)","Aloe juvenna","Aloe 'Blizzard'"],light:"Bright light with some direct sun.",water:"Soak, then let the soil dry completely. Every 2 to 3 weeks; less in winter.",days:18,humidity:"Dry air is fine.",soil:"Cactus and succulent mix in a pot with a drainage hole; terracotta helps.",toxic:true,problems:["Mushy brown leaves: overwatering","Thin curling leaves: underwatering","Leaves flop or stretch: needs more light","Brown or red tint: sun stress, usually harmless"],tip:"Remove pups to make new plants."},
+{id:"fig",name:"Fiddle leaf fig",latin:"Ficus lyrata",vars:["Standard","Bambino (dwarf)","Variegated","Little Fiddle"],light:"Lots of bright indirect light, some gentle morning sun. Does not like being moved.",water:"Water thoroughly when the top 2 inches are dry; let it drain fully.",days:9,humidity:"Prefers 40 to 60%. Keep away from heater vents and drafts.",soil:"Well-draining indoor potting mix with bark and perlite.",toxic:true,problems:["Brown spots in middle of leaves: overwatering or root rot","Brown crispy edges: underwatering or dry air","Sudden leaf drop: moved, drafts or cold","Leaning: rotate a quarter turn every few weeks"],tip:"Wipe the big leaves monthly so they can use the light."},
+{id:"succulent",name:"Succulents (mixed)",latin:"Echeveria, Haworthia, Sedum, Graptopetalum and more",vars:["Echeveria","Haworthia (zebra plant)","Sedum (stonecrop)","Graptopetalum (ghost plant)","Sempervivum (hens and chicks)","Lithops (living stones)","Gasteria","Crassula (jade, see separate entry)"],light:"Bright light with direct sun. Haworthia and gasteria cope with less.",water:"Soak and dry: water deeply only when the soil is completely dry. Every 2 to 3 weeks, much less in winter. Lithops get no water in winter.",days:16,humidity:"Low humidity is best.",soil:"Gritty cactus mix with extra pumice or perlite. Pot must drain.",toxic:false,problems:["Stretching and pale: etiolation, needs more light","Translucent mushy leaves: overwatering","Wrinkled leaves: thirsty","White fuzz at leaf bases: mealybugs, dab with rubbing alcohol"],tip:"Echeveria, haworthia, sedum and sempervivum are pet-safe; jade and kalanchoe are not."},
+{id:"kalanchoe",name:"Mother of thousands",latin:"Kalanchoe daigremontiana",vars:["Mother of thousands (K. daigremontiana)","Chandelier plant (K. delagoensis)","Hybrid (K. × houghtonii)","Flaming Katy (K. blossfeldiana)","Paddle plant (K. luciae)","Panda plant (K. tomentosa)"],light:"Bright light with some direct sun.",water:"Let the soil dry out fully between waterings.",days:14,humidity:"Dry air is fine.",soil:"Cactus mix.",toxic:true,problems:["Baby plantlets drop and sprout everywhere: normal, pull extras","Leggy tall stem: needs more light, behead and re-root","Mushy stem: overwatering"],tip:"Very toxic to pets if eaten. Keep it out of reach."},
+{id:"peperomia",name:"Baby rubber plant",latin:"Peperomia obtusifolia",vars:["Variegated","Green (classic)","Marble","Golden Gate","Lemon Lime","Peperomia caperata (ripple)","Peperomia argyreia (watermelon)","Peperomia prostrata (string of turtles)","Peperomia polybotrya (raindrop)"],light:"Medium to bright indirect light. Variegated types need more light to keep their colour.",water:"Let the top half of the soil dry out. The thick leaves store water, so it would rather be too dry than too wet. Leaves feel firm when happy and soft or floppy when either over or underwatered: check the soil.",days:12,humidity:"Average humidity is fine; a humidifier nearby is OK as long as the soil is not staying soggy.",soil:"Very airy mix: potting soil with plenty of perlite or orchid bark. A snug pot with drainage.",toxic:false,problems:["Soft, drooping or yellowing leaves with wet soil: overwatering or root rot. Stop watering, let it dry well; if stems are black and mushy, repot into fresh dry mix and trim rotten roots","Leaf drop: sudden cold or overwatering","Corky bumps under leaves (oedema): too much water, too little light","Losing variegation: needs more light"],tip:"Recovering from overwatering: water only when the pot feels light, move a little away from constant mist, and give bright indirect light."},
+{id:"snake",name:"Snake plant",latin:"Dracaena trifasciata",vars:["Laurentii","Moonshine","Black Coral","Cylindrica","Whale fin (masoniana)","Hahnii (bird's nest)"],light:"Anything from low to bright light.",water:"Let the soil dry completely. Every 2 to 4 weeks.",days:21,humidity:"Any.",soil:"Cactus or succulent mix.",toxic:true,problems:["Mushy base: overwatering","Wrinkled leaves: very thirsty","Falling over: weak roots or low light"],tip:"One of the hardest plants to kill by neglect."},
+{id:"zz",name:"ZZ plant",latin:"Zamioculcas zamiifolia",vars:["Standard","Raven (black)","Zenzi (dwarf)","Variegated"],light:"Low to bright indirect light.",water:"Water when the soil is fully dry; rhizomes store water.",days:18,humidity:"Any.",soil:"Well-draining potting mix with perlite.",toxic:true,problems:["Yellow leaves: overwatering","Stretching toward window: needs more light"],tip:"Great for darker rooms."},
+{id:"spider",name:"Spider plant",latin:"Chlorophytum comosum",vars:["Variegated (Vittatum)","Reverse variegated","Bonnie (curly)","Green"],light:"Bright indirect light.",water:"Keep lightly moist; let the top inch dry.",days:7,humidity:"Average.",soil:"Regular potting mix.",toxic:false,problems:["Brown tips: fluoride in tap water or dry air","Pale leaves: too much direct sun"],tip:"Babies root easily in water or soil."},
+{id:"philodendron",name:"Philodendron",latin:"Philodendron",vars:["Heartleaf (hederaceum)","Brasil","Micans","Pink Princess","Birkin","Prince of Orange","Xanadu","Selloum (Thaumatophyllum)"],light:"Medium to bright indirect light.",water:"Water when the top 2 inches are dry.",days:8,humidity:"50%+ preferred.",soil:"Aroid mix with bark and perlite.",toxic:true,problems:["Yellow leaves: overwatering","Small leaves and long gaps: low light"],tip:"Very similar care to pothos."},
+{id:"peace",name:"Peace lily",latin:"Spathiphyllum",vars:["Standard","Sensation (large)","Domino (variegated)","Petite"],light:"Low to medium indirect light.",water:"Keep evenly moist. It droops dramatically when thirsty and perks up after watering.",days:6,humidity:"Likes humidity.",soil:"Rich potting mix.",toxic:true,problems:["Brown tips: tap water minerals or dry air","No flowers: needs a bit more light"],tip:"Good at telling you when it is thirsty."},
+{id:"rubber",name:"Rubber plant",latin:"Ficus elastica",vars:["Burgundy","Tineke","Ruby","Robusta (green)","Shivereana"],light:"Bright indirect light.",water:"Water when the top 2 inches are dry.",days:10,humidity:"Average.",soil:"Well-draining potting mix.",toxic:true,problems:["Leaf drop: drafts, cold or overwatering","Dull leaves: wipe the dust off"],tip:"Not the same plant as baby rubber plant (peperomia)."},
+{id:"calathea",name:"Calathea / prayer plant",latin:"Goeppertia, Maranta, Ctenanthe",vars:["Calathea orbifolia","Calathea medallion","Rattlesnake (lancifolia)","White Fusion","Maranta (red prayer plant)","Stromanthe Triostar"],light:"Medium indirect light; no direct sun.",water:"Keep evenly moist, never soggy. Use filtered or rain water.",days:5,humidity:"High, 50 to 60%+. Good next to a humidifier.",soil:"Peaty, airy mix.",toxic:false,problems:["Crispy brown edges: dry air or tap water","Curling leaves: thirsty","Spider mites: check leaf undersides"],tip:"Leaves fold up at night."},
+{id:"hoya",name:"Hoya (wax plant)",latin:"Hoya",vars:["Hoya carnosa","Krimson Queen","Krimson Princess","Hoya kerrii (heart)","Hoya pubicalyx","Hoya obovata","Hoya linearis"],light:"Bright indirect light; some morning sun helps flowering.",water:"Let the soil dry almost completely.",days:12,humidity:"Average; thinner-leaved types like more.",soil:"Chunky mix: bark, perlite, some potting soil.",toxic:false,problems:["No flowers: not enough light, do not cut old flower spurs","Wrinkled leaves: thirsty or rotten roots"],tip:"Likes to be a bit root-bound."},
+{id:"pearls",name:"String of pearls",latin:"Curio rowleyanus",vars:["String of pearls","Variegated","String of bananas","String of dolphins","String of hearts (Ceropegia)"],light:"Bright light with some direct sun.",water:"Water when the pearls look slightly wrinkled and soil is dry.",days:12,humidity:"Low.",soil:"Gritty cactus mix; shallow pot.",toxic:true,problems:["Shrivelled pearls: thirsty or rotted roots","Bare top: rot or low light"],tip:"String of hearts is pet-safe; the Curio species are not."},
+{id:"pilea",name:"Chinese money plant",latin:"Pilea peperomioides",vars:["Standard","Mojito (variegated)","Sugar"],light:"Bright indirect light; rotate weekly.",water:"Water when the top inch or two is dry.",days:8,humidity:"Average.",soil:"Well-draining potting mix.",toxic:false,problems:["Drooping: thirsty or overwatered","Leaning: rotate it","White spots under leaves: mineral deposits, harmless"],tip:"Pups pop up from the soil, share them."},
+{id:"dracaena",name:"Dracaena",latin:"Dracaena",vars:["Marginata (dragon tree)","Lemon Lime","Janet Craig","Corn plant (fragrans)","Song of India (reflexa)"],light:"Medium indirect light.",water:"Let the top half dry out. Filtered water helps.",days:12,humidity:"Average.",soil:"Regular potting mix.",toxic:true,problems:["Brown tips: fluoride in tap water","Dropping lower leaves: normal ageing"],tip:"Sensitive to fluoride; rain or filtered water is best."},
+{id:"palm",name:"Parlor palm",latin:"Chamaedorea elegans",vars:["Parlor palm","Bamboo palm (C. seifrizii)","Areca palm (Dypsis lutescens)","Kentia palm (Howea)"],light:"Low to medium indirect light.",water:"Keep lightly moist.",days:7,humidity:"Likes humidity.",soil:"Regular potting mix.",toxic:false,problems:["Brown tips: dry air","Spider mites in dry heat"],tip:"Pet-safe and happy in a dimmer corner."},
+{id:"jade",name:"Jade plant",latin:"Crassula ovata",vars:["Standard","Gollum","Hobbit","Hummel's Sunset","Variegated"],light:"Bright light with direct sun.",water:"Water when fully dry.",days:16,humidity:"Low.",soil:"Cactus mix.",toxic:true,problems:["Shrivelled leaves: thirsty","Soft dropping leaves: overwatering"],tip:"Toxic to pets, unlike most echeveria."},
+{id:"fern",name:"Boston fern",latin:"Nephrolepis exaltata",vars:["Boston","Kimberly Queen","Fluffy Ruffles","Bird's nest fern (Asplenium)"],light:"Bright indirect light.",water:"Keep evenly moist.",days:4,humidity:"High. A great humidifier neighbour.",soil:"Rich peaty mix.",toxic:false,problems:["Crispy fronds: dry air or dried out","Yellowing: soggy soil or low light"],tip:"Never let it dry out fully."},
+{id:"alocasia",name:"Alocasia (elephant ear)",latin:"Alocasia",vars:["Polly (Amazonica)","Zebrina","Frydek","Dragon Scale","Black Velvet","Stingray"],light:"Bright indirect light.",water:"Let the top inch or two dry; soggy soil causes rot.",days:7,humidity:"High, 60%+.",soil:"Chunky airy aroid mix.",toxic:true,problems:["Drops leaves in winter: dormancy, keep it a bit drier","Spider mites"],tip:"Often sulks in winter, it usually comes back."},
+{id:"tradescantia",name:"Tradescantia",latin:"Tradescantia",vars:["Zebrina","Nanouk","Fluminensis Tricolor","Purple heart (pallida)","Callisia repens"],light:"Bright indirect light for best colour.",water:"Keep lightly moist.",days:6,humidity:"Average.",soil:"Regular potting mix.",toxic:true,problems:["Leggy: pinch back and re-root cuttings","Fading colour: more light"],tip:"Sap can irritate skin and pets."},
+{id:"orchid",name:"Moth orchid",latin:"Phalaenopsis",vars:["Standard","Mini","Multiflora"],light:"Bright indirect light.",water:"Water when the bark is dry and roots look silvery, about weekly. Drain well.",days:8,humidity:"50%+.",soil:"Orchid bark or sphagnum moss, not soil.",toxic:false,problems:["Wrinkled leaves: thirsty or root rot","Bud drop: drafts or moving"],tip:"A cool spell in autumn helps trigger new flower spikes."},
+{id:"violet",name:"African violet",latin:"Streptocarpus ionanthus",vars:["Standard","Trailing","Miniature"],light:"Bright indirect light.",water:"Water from below with room-temperature water when the top feels dry.",days:6,humidity:"Moderate.",soil:"African violet mix.",toxic:false,problems:["Spots on leaves: cold water on leaves","No blooms: needs more light"],tip:"Keep water off the fuzzy leaves."},
+{id:"xmas",name:"Holiday cactus",latin:"Schlumbergera",vars:["Christmas cactus","Thanksgiving cactus","Easter cactus (Rhipsalidopsis)"],light:"Bright indirect light.",water:"Water when the top inch is dry; more while flowering.",days:8,humidity:"Moderate.",soil:"Cactus mix with bark.",toxic:false,problems:["Bud drop: moved, drafts or dried out","Limp segments: overwatering or very dry"],tip:"Avoid moving it while it has buds."},
+{id:"ivy",name:"English ivy",latin:"Hedera helix",vars:["Green","Glacier","Gold Child"],light:"Bright indirect light.",water:"Keep lightly moist.",days:6,humidity:"Moderate.",soil:"Regular potting mix.",toxic:true,problems:["Spider mites in dry heat"],tip:"Prefers cooler rooms."},
+{id:"bop",name:"Bird of paradise",latin:"Strelitzia nicolai / reginae",vars:["White (nicolai)","Orange (reginae)"],light:"Very bright light, some direct sun.",water:"Water when the top 2 to 3 inches are dry.",days:9,humidity:"Moderate.",soil:"Rich, well-draining mix.",toxic:true,problems:["Split leaves: normal","Curling leaves: thirsty"],tip:"Needs the brightest spot you have."},
+{id:"other",name:"Other plant",latin:"Not in the library",vars:[],light:"Add your own notes.",water:"Set your own watering interval.",days:7,humidity:"",soil:"",toxic:null,problems:[],tip:""}
+];
+const FD={std:"Balanced liquid houseplant fertilizer at half strength about every 4 weeks from spring to early autumn. None in winter.",
+cac:"Cactus and succulent fertilizer at half or quarter strength 2 to 3 times in spring and summer only. None in autumn or winter.",
+light:"Half-strength balanced fertilizer every 4 to 6 weeks in spring and summer. Easy to overdo, so err on less. None in winter.",
+none:"Do not fertilize. Butterworts get their nutrients from the insects they catch, and fertilizer in the soil can burn or kill them."};
+const EX={pothos:["bright-ok",30,FD.std,2,"One of the best plants for growing in water long term. Cuttings root in 1 to 3 weeks."],
+scindapsus:["medium",30,FD.std,1,"Cuttings root in water in a few weeks. Can stay in water a while, but grows better once potted in airy soil."],
+monstera:["bright",30,FD.std,2,"Node cuttings root well in water and can grow there for a long time. Each cutting needs a node."],
+pinguicula:["sun",0,FD.none,0,"Not suited to water. Propagate by gently pulling off leaves and laying them on moist mineral mix."],
+aloe:["sun",60,FD.cac,0,"Not suited to water: it rots. Let pups dry for a few days, then pot in dry cactus mix."],
+fig:["bright",30,"Fiddle-leaf or balanced liquid fertilizer about every 4 weeks in spring and summer. None in winter.",1,"Cuttings can root in water but slowly. Move to soil once roots are about 2 inches long."],
+succulent:["sun",60,FD.cac,0,"Not suited to water. Leaves and cuttings should callus over, then root on dry gritty mix."],
+kalanchoe:["sun",60,FD.cac,0,"Not suited to water. The baby plantlets root on their own on top of dry soil."],
+peperomia:["medium",45,FD.light,1,"Stem and leaf cuttings root in water, then move to airy soil. Not ideal long term in water."],
+snake:["low",60,FD.cac,1,"Leaf cuttings root in water but slowly (1 to 2 months). Change water weekly to avoid rot."],
+zz:["low",60,FD.light,1,"Leaf and stem cuttings root in water very slowly (months). Pot once a small rhizome forms."],
+spider:["bright-ok",30,FD.std,2,"Babies root fast in water and can live there a long time."],
+philodendron:["bright-ok",30,FD.std,2,"Heartleaf and Brasil types grow happily in water for a long time."],
+peace:["low",42,FD.light,2,"Can live in water with the roots submerged and the crown kept above the waterline."],
+rubber:["bright",30,FD.std,1,"Cuttings root in water in a few weeks; move to soil after."],
+calathea:["medium",30,FD.light,0,"Not suited to water. Propagate by dividing at repotting time."],
+hoya:["bright",30,FD.std,1,"Cuttings root in water; move to chunky mix once roots form."],
+pearls:["sun",60,FD.cac,0,"Not suited to water. Lay strands on top of moist gritty soil to root."],
+pilea:["bright-ok",30,FD.std,1,"Pups and cuttings root quickly in water, then pot up."],
+dracaena:["medium",42,FD.light,2,"Grows well in water long term (lucky bamboo is a dracaena). Use filtered water."],
+palm:["low",42,FD.light,0,"Not suited to water."],
+jade:["sun",60,FD.cac,0,"Not suited to water. Let cuttings callus, then root in dry gritty mix."],
+fern:["medium",30,FD.light,0,"Not suited to water. Propagate by division or runners."],
+alocasia:["bright",21,"Balanced fertilizer at half strength every 2 to 3 weeks during active growth. None while dormant in winter.",1,"Corms can sprout in water or in semi-hydro (LECA), then move to chunky mix."],
+tradescantia:["bright",30,FD.std,2,"Roots in days and grows well in water."],
+orchid:["bright-ok",14,"Orchid fertilizer at quarter strength every 2 weeks (\"weakly, weekly\"), flush with plain water monthly. Less in winter.",1,"Does well in semi-hydro (LECA). Full water culture is possible but advanced."],
+violet:["bright",21,"African violet fertilizer at quarter to half strength every 2 to 3 weeks, all year if it is flowering.",1,"Leaf cuttings root in water, then pot in violet mix."],
+xmas:["bright-ok",30,"Half-strength balanced fertilizer monthly spring to late summer; stop in autumn so it sets buds.",0,"Segments root better in slightly moist soil than in water."],
+ivy:["bright-ok",30,FD.std,2,"Roots easily and can grow in water for a long time."],
+bop:["sun",30,FD.std,0,"Not suited to water."],
+other:["bright-ok",30,FD.std,1,""]};
+LIB.forEach(s=>{const e=EX[s.id];Object.assign(s,{lc:e[0],feedDays:e[1],feed:e[2],aqua:e[3],aquaTxt:e[4]})});
+const BY=Object.fromEntries(LIB.map(s=>[s.id,s]));
+const LC={low:{t:"Low to medium light",best:["N","NE","NW","E"],ok:["W"],note:"North or east windows suit it. Keep it back from strong south or west sun."},
+medium:{t:"Medium indirect light",best:["E","NE","NW"],ok:["N","W","SE"],note:"An east window is ideal. A south or west window works with a sheer curtain or a few feet back."},
+"bright-ok":{t:"Bright indirect, tolerates less",best:["E","SE","W"],ok:["S","SW","NE","NW","N"],note:"East or west is ideal. South works a few feet back; north works but growth is slower."},
+bright:{t:"Bright indirect light",best:["E","SE","SW","W"],ok:["S","NE"],note:"East, west or a few feet from a south window. North is usually too dim."},
+sun:{t:"Bright light with some direct sun",best:["S","SE","SW"],ok:["W","E"],note:"Your sunniest window, usually south-facing (north-facing in the southern hemisphere)."}};
+const DIRS=["N","NE","E","SE","S","SW","W","NW"],DNAME={N:"North",NE:"North-east",E:"East",SE:"South-east",S:"South",SW:"South-west",W:"West",NW:"North-west"};
+const DSUN={N:"Soft, even light with no direct sun.",NE:"Gentle early-morning sun.",E:"Morning sun, gentle and cool.",SE:"Morning to midday sun, bright.",S:"The brightest window, with sun most of the day.",SW:"Strong afternoon sun.",W:"Hot afternoon and evening sun.",NW:"Some late-day sun in summer."};
+const MED={soil:"Soil",water:"Water",leca:"LECA / semi-hydro"};
+const QUICK=[["pothos","Golden","Pothos"],["scindapsus","Exotica","Silk pothos"],["monstera","Deliciosa (classic)","Monstera"],["pinguicula","Mexican butterwort (P. moranensis)","Butterwort"],["aloe","Aloe vera","Aloe"],["fig","Standard","Fiddle leaf fig"],["succulent","Echeveria","Succulents"],["kalanchoe","Mother of thousands (K. daigremontiana)","Mother of thousands"],["peperomia","Variegated","Variegated peperomia"]];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const fmt=s=>s?parse(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:parse(s).getFullYear()!==new Date().getFullYear()?'numeric':undefined}):'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const leafSvg=s=>`<svg width="${s}" height="${s}" aria-hidden="true"><use href="#leaf"/></svg>`;
+
+/* ---------- Storage: everything is kept on this device (IndexedDB, with localStorage as a fallback) ---------- */
+let plants={},settings={hemi:'N',windows:[]},meta={lastBackup:'',changed:''},mode='loading',undo=null,idb=null;
+const LS='plantshelf.v1';
+function openDB(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open('plantshelf',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function kget(k){if(!idb){try{return Promise.resolve(JSON.parse(localStorage.getItem(LS+'.'+k)||'null'))}catch(e){return Promise.resolve(null)}}
+  return new Promise((res,rej)=>{const r=idb.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result??null);r.onerror=()=>rej(r.error)})}
+let chain=Promise.resolve();
+function kput(k,v){const data=JSON.parse(JSON.stringify(v));
+  chain=chain.then(()=>{if(!idb){localStorage.setItem(LS+'.'+k,JSON.stringify(data));return}
+    return new Promise((res,rej)=>{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(data,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})})
+  .catch(()=>storeNote('Could not save that change. Your phone may be low on space: free some up or remove a few photos, then try again.'));
+  return chain}
+function touch(){meta={...meta,changed:new Date().toISOString()};kput('meta',meta);backupNote()}
+function save(p){plants[p.id]=p;render();renderWin();kput('plants',plants);touch()}
+function remove(id){const p=plants[id];delete plants[id];render();renderWin();kput('plants',plants);touch();
+  undo=p;toast('Removed '+(p.nick||'plant'))}
+function storeNote(t){$('#store').textContent=t}
+function needBackup(){const n=Object.keys(plants).length;if(!n||!meta.changed)return false;
+  if(!meta.lastBackup)return true;return meta.changed>meta.lastBackup&&(Date.now()-new Date(meta.lastBackup))>=14*864e5}
+function backupNote(){const lb=meta.lastBackup;
+  storeNote('Your plants are saved on this phone only, and the app works without internet. '+(lb?'Last backup: '+fmt(lb.slice(0,10))+'. ':'No backup yet. ')+
+    (needBackup()?'Save a backup now so nothing is lost if this phone is lost or its browser data is cleared. Keep the file somewhere safe, like iCloud Drive, Google Drive or an email to yourself.':'Save a new backup every couple of weeks.'))}
+async function exportData(){const d=today(),name='plant-shelf-backup-'+d+'.json';
+  const blob=new Blob([JSON.stringify({app:'my-plant-shelf',version:1,exported:new Date().toISOString(),plants,settings},null,1)],{type:'application/json'});
+  let shared=false;
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Plant shelf backup'});shared=true}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  if(!shared){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+  meta={...meta,lastBackup:new Date().toISOString()};kput('meta',meta);backupNote();render();undo=null;toast('Backup saved')}
+async function importData(f){
+  let x;try{x=JSON.parse(await f.text())}catch(e){x=null}
+  let ps=x&&x.plants;if(Array.isArray(ps))ps=Object.fromEntries(ps.filter(p=>p&&p.id).map(p=>[p.id,p]));
+  if(!ps||typeof ps!=='object'){undo=null;toast('That file is not a plant shelf backup.');return}
+  const clean={};Object.values(ps).forEach(p=>{if(p&&typeof p.id==='string'&&p.sp){clean[p.id]={...p,log:Array.isArray(p.log)?p.log:[]}}});
+  const n=Object.keys(clean).length,cur=Object.keys(plants).length;
+  if(!confirm(`Restore ${n} plant${n===1?'':'s'} from this backup${x.exported?' (saved '+fmt(String(x.exported).slice(0,10))+')':''}?\n\nThis replaces the ${cur} plant${cur===1?'':'s'} on this phone.`))return;
+  plants=clean;
+  if(x.settings&&Array.isArray(x.settings.windows))settings={hemi:x.settings.hemi==='S'?'S':'N',windows:x.settings.windows.filter(w=>w&&DIRS.includes(w.dir))};
+  kput('plants',plants);kput('settings',settings);touch();render();renderWin();undo=null;toast('Backup restored: '+n+' plant'+(n===1?'':'s'))}
+$('#bk-exp').onclick=exportData;
+$('#bk-imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importData(f)};
+
+const flip=d=>settings.hemi==='S'?d.replace(/[NS]/g,c=>c==='N'?'S':'N'):d;
+const fit=(s,dir)=>{const L=LC[s.lc]||LC['bright-ok'],d=flip(dir);return L.best.includes(d)?2:L.ok.includes(d)?1:0};
+const isWinter=()=>{const m=new Date().getMonth();return settings.hemi==='S'?m>=4&&m<=7:(m>=10||m<=1)};
+const wlabel=p=>p.medium==='water'?'Change water':'Water';
+function due(last,every,verb,none){
+  if(!last)return {cls:'st-none',txt:none,n:-999};
+  const left=(+every||7)-diff(last,today());
+  if(left<0)return {cls:'st-over',txt:`${verb}: ${-left} day${left===-1?'':'s'} late`,n:left};
+  if(left===0)return {cls:'st-today',txt:`${verb} today`,n:0};
+  if(left===1)return {cls:'st-soon',txt:`${verb} tomorrow`,n:1};
+  return {cls:'st-ok',txt:`${verb} in ${left} days`,n:left};
+}
+function status(p){return due(p.last,p.every,wlabel(p),p.medium==='water'?'Water not changed yet':'Not watered yet')}
+function feedStatus(p){if(!(+p.feedEvery))return null;
+  if(p.winterPause!==false&&isWinter())return {cls:'st-none',txt:'Feeding paused for winter',n:999,rest:1};
+  const s=due(p.lastFed,p.feedEvery,'Feed','Not fed yet');if(s.n===-999)s.n=500;return s}
+const winOf=p=>p.win?settings.windows.find(w=>w.id===p.win):null;
+function photo(p,s){return p.photo&&String(p.photo).startsWith('data:image/')?`<img src="${esc(p.photo)}" alt="">`:leafSvg(s)}
+
+function render(){
+  const list=Object.values(plants).sort((a,b)=>status(a).n-status(b).n||String(a.nick).localeCompare(b.nick));
+  const dueN=list.filter(p=>p.last&&status(p).n<=0).length, rec=list.filter(p=>p.health==='Recovering'||p.health==='Struggling').length,feedN=list.filter(p=>{const f=feedStatus(p);return f&&!f.rest&&p.lastFed&&f.n<=0}).length;
+  $('#sum').innerHTML=list.length?`<span class="pill ${dueN?'hot':''}">${dueN} to water today</span>${feedN?`<span class="pill hot">${feedN} to feed</span>`:''}<span class="pill">${list.length} plant${list.length>1?'s':''}</span>${rec?`<span class="pill">${rec} need${rec>1?'':'s'} extra care</span>`:''}${needBackup()?'<a class="pill" href="#backup">Time to back up</a>':''}`:'';
+  const v=$('#v-plants');
+  if(mode==='loading'){v.innerHTML='<p class="note">Loading your plants…</p>';return}
+  if(!list.length){v.innerHTML=`<div class="empty"><h2>Start your shelf</h2><p>Tick the plants you have and add them in one go. You can rename them and set locations after.</p>
+    <div class="quick">${QUICK.map((q,i)=>`<label class="chk"><input type="checkbox" checked data-q="${i}">${esc(q[2])}</label>`).join('')}</div>
+    <button class="btn" id="qadd">Add these plants</button> <a class="btn ghost" href="#library" style="text-decoration:none">Browse the library</a></div>`;
+    $('#qadd').onclick=quickAdd;return}
+  v.innerHTML=`<div class="grid">${list.map(p=>{const s=BY[p.sp]||BY.other,st=status(p),fs=feedStatus(p),w=winOf(p);return `<article class="tag">
+    <button class="open" data-open="${esc(p.id)}" aria-label="Open ${esc(p.nick)}"></button>
+    <div class="ph">${photo(p,56)}</div>
+    <div><h3>${esc(p.nick)}</h3><div class="sp">${esc(p.sp==='other'?(p.custom||'Other plant'):s.name)}${p.variety?' · '+esc(p.variety):''}${p.medium&&p.medium!=='soil'?' · in '+MED[p.medium].toLowerCase():''}${p.loc||w?'<br>'+esc([p.loc,w&&w.name+' ('+DNAME[w.dir]+')'].filter(Boolean).join(' · ')):''}</div>
+    <span class="pill ${st.cls}">${st.txt}</span> ${fs&&!fs.rest&&fs.n<=1&&p.lastFed?`<span class="pill ${fs.cls}">${fs.txt}</span> `:''}${p.health&&p.health!=='OK'?`<span class="pill health h-${esc(p.health)}">${esc(p.health)}</span>`:''}</div>
+    <div class="acts"><button class="btn water sm" data-water="${esc(p.id)}">${p.medium==='water'?'Water changed':'Watered today'}</button>${fs&&!fs.rest&&fs.n<=0?`<button class="btn sm" data-feed="${esc(p.id)}">Fed today</button>`:''}${p.last?`<span class="note" style="position:relative">Last: ${fmt(p.last)}</span>`:''}</div></article>`}).join('')}</div>`;
+}
+function quickAdd(){const t=today();document.querySelectorAll('[data-q]:checked').forEach(c=>{const [sp,va,nick]=QUICK[+c.dataset.q];const p={id:uid(),sp,variety:va,nick,loc:'',every:BY[sp].days,last:'',health:'OK',notes:'',log:[],created:t,medium:'soil',feedEvery:BY[sp].feedDays,lastFed:'',winterPause:true,win:''};
+  save(p)})}
+
+function renderLib(){const q=$('#q').value.trim().toLowerCase();
+  const hit=s=>!q||[s.name,s.latin,...s.vars,s.light,s.toxic===false?'pet-safe pet safe non-toxic':'toxic',s.aqua===2?'water grows in water hydro':'',LC[s.lc].t].join(' ').toLowerCase().includes(q);
+  const L=LIB.filter(s=>s.id!=='other'&&hit(s));
+  $('#lib').innerHTML=L.length?L.map(s=>`<details class="sp-card"><summary><div class="grow"><h3>${s.name}</h3><div class="lt">${s.latin}</div></div><span class="pill ${s.toxic?'st-over':'h-Thriving'}" style="font-size:13px">${s.toxic?'Toxic to pets':'Pet-safe'}</span></summary>
+  <div class="sp-body">${careHtml(s)}<button class="btn" data-addsp="${s.id}">Add to my plants</button></div></details>`).join(''):'<p class="note">No plants match that search. You can still add it as "Other plant".</p>'}
+function careHtml(s,chosen){return `<h4>Varieties</h4><div class="chips">${s.vars.map(v=>`<span${v===chosen?' style="background:var(--leaf2);color:#fff"':''}>${v}</span>`).join('')}</div>
+  <div class="care"><div><b>Light</b>${s.light}</div><div><b>Water (about every ${s.days} days)</b>${s.water}</div>${s.humidity?`<div><b>Humidity</b>${s.humidity}</div>`:''}${s.soil?`<div><b>Soil</b>${s.soil}</div>`:''}<div><b>Pets and kids</b><span class="tox ${s.toxic?'bad':'good'}">${s.toxic?'Toxic if eaten (cats, dogs)':'Non-toxic (ASPCA)'}</span></div>
+  <div><b>Fertilizer${s.feedDays?' (about every '+s.feedDays+' days)':''}</b>${s.feed}</div>
+  ${s.aquaTxt?`<div><b>Growing in water: ${['Not suited','Cuttings root, then pot up','Good long term'][s.aqua]}</b>${s.aquaTxt}</div>`:''}
+  <div><b>Best windows: ${LC[s.lc].t.toLowerCase()}</b>${LC[s.lc].note}</div></div>
+  ${s.problems.length?`<h4>Common problems</h4><ul class="probs">${s.problems.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${s.tip?`<p class="note">${s.tip}</p>`:''}`}
+
+const bg=$('#bg'),sh=$('#sheet');
+function openSheet(h){sh.innerHTML=h;bg.classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>sh.querySelector('input,select,button.x')?.focus(),30)}
+function close(){bg.classList.remove('on');document.body.style.overflow=''}
+bg.addEventListener('click',e=>{if(e.target===bg)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function form(p,isNew){const s=BY[p.sp]||BY.other;
+  const wins=settings.windows;
+  openSheet(`<div class="top"><h2>${isNew?'Add a plant':'Edit plant'}</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <form class="f" id="pf">
+    <div class="two"><label>Plant type<select id="f-sp">${LIB.map(x=>`<option value="${x.id}"${x.id===p.sp?' selected':''}>${x.name}</option>`).join('')}</select></label>
+    <label id="varwrap">Variety<select id="f-var"></select></label></div>
+    <label id="cwrap" ${p.sp==='other'?'':'hidden'}>What plant is it?<input id="f-custom" value="${esc(p.custom||'')}"></label>
+    <div class="two"><label>Nickname<input id="f-nick" required value="${esc(p.nick)}" placeholder="e.g. Sir Leafs-a-lot"></label>
+    <label>Location<input id="f-loc" value="${esc(p.loc)}" placeholder="e.g. Living room shelf"></label></div>
+    <div class="two"><label>Window<select id="f-win"><option value="">Not by a window / not set</option>${wins.map(w=>`<option value="${esc(w.id)}"${w.id===p.win?' selected':''}>${esc(w.name)} (${DNAME[w.dir]})</option>`).join('')}</select></label>
+    <label>Growing in<select id="f-med">${Object.entries(MED).map(([k,v])=>`<option value="${k}"${k===(p.medium||'soil')?' selected':''}>${v}</option>`).join('')}</select></label></div>
+    <p class="note" id="aquanote" style="margin:-4px 0 0"></p>
+    ${wins.length?'':'<p class="note" style="margin:-4px 0 0">Add your windows in the Sunlight tab to pick one here.</p>'}
+    <div class="two"><label><span id="lastlbl">Last watered</span><input type="date" id="f-last" value="${esc(p.last)}" max="${today()}"></label>
+    <label><span id="everylbl">Water every (days)</span><input type="number" inputmode="numeric" min="1" max="90" id="f-every" value="${esc(p.every)}"></label></div>
+    <div class="two"><label>Last fertilized<input type="date" id="f-fed" value="${esc(p.lastFed||'')}" max="${today()}"></label>
+    <label>Fertilize every (days, 0 = never)<input type="number" inputmode="numeric" min="0" max="180" id="f-feed" value="${esc(p.feedEvery??s.feedDays)}"></label></div>
+    <label class="chk" style="justify-self:start;font-weight:500"><input type="checkbox" id="f-pause"${p.winterPause!==false?' checked':''}>Pause feeding in winter</label>
+    <label>Health<select id="f-health">${['Thriving','OK','Recovering','Struggling'].map(h=>`<option${h===p.health?' selected':''}>${h}</option>`).join('')}</select></label>
+    <label>Photo<input type="file" accept="image/*" id="f-photo"></label><div id="pv" class="note">${p.photo?'Photo saved. Choose a new one to replace it.':''}</div>
+    <label>Notes<textarea id="f-notes" placeholder="Pot size, where you bought it, quirks…">${esc(p.notes)}</textarea></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">${isNew?'Add plant':'Save'}</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+  </form>`);
+  const spSel=$('#f-sp'),vSel=$('#f-var'),med=$('#f-med');let ph=p.photo||'';
+  const fillVar=(keep)=>{const x=BY[spSel.value];$('#varwrap').hidden=!x.vars.length;vSel.innerHTML=`<option value="">Not sure</option>`+x.vars.map(v=>`<option${v===keep?' selected':''}>${v}</option>`).join('');$('#cwrap').hidden=spSel.value!=='other'};
+  const medUi=()=>{const w=med.value==='water',x=BY[spSel.value];$('#lastlbl').textContent=w?'Water last changed':'Last watered';$('#everylbl').textContent=w?'Change water every (days)':'Water every (days)';
+    $('#aquanote').textContent=med.value==='soil'?'':(x.aquaTxt||'')+(med.value==='water'?' Change the water about weekly; feed only with a weak hydroponic or liquid fertilizer.':' In LECA, keep the reservoir about a third full and use a hydroponic nutrient.')};
+  fillVar(p.variety);medUi();
+  spSel.onchange=()=>{fillVar('');const x=BY[spSel.value];$('#f-every').value=med.value==='soil'?x.days:7;$('#f-feed').value=x.feedDays;medUi()};
+  med.onchange=()=>{const x=BY[spSel.value];$('#f-every').value=med.value==='water'?7:med.value==='leca'?10:x.days;medUi()};
+  $('#f-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#pv').textContent='Preparing photo…';try{ph=await shrink(f);$('#pv').innerHTML=`<img src="${ph}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`}catch(err){$('#pv').textContent='That photo could not be read. Try a JPEG or PNG.'}};
+  $('#pf').onsubmit=e=>{e.preventDefault();const x=BY[spSel.value];const n={...p,sp:spSel.value,variety:vSel.value,custom:$('#f-custom').value.trim(),nick:$('#f-nick').value.trim()||x.name,loc:$('#f-loc').value.trim(),win:$('#f-win').value,medium:med.value,last:$('#f-last').value,every:Math.max(1,+$('#f-every').value||x.days),lastFed:$('#f-fed').value,feedEvery:Math.max(0,+$('#f-feed').value||0),winterPause:$('#f-pause').checked,health:$('#f-health').value,notes:$('#f-notes').value.trim(),photo:ph};
+    if(isNew){n.log=[];if(n.last)n.log.push({id:uid(),d:n.last,type:'water',text:n.medium==='water'?'Water changed':'Watered'});if(n.lastFed)n.log.push({id:uid(),d:n.lastFed,type:'feed',text:'Fertilized'})}save(n);detail(n.id)};
+}
+function shrink(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const m=480,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(f)})}
+
+const TYPES={note:'Note',water:'Watered',change:'Water changed',feed:'Fertilized',repot:'Repotted',move:'Moved',issue:'Problem spotted',better:'Looking better'};
+function winAdvice(p,s){const L=LC[s.lc],w=winOf(p),ws=settings.windows;
+  let h=`<p style="margin:0 0 6px">${esc(L.t)}. ${esc(L.note)}</p>`;
+  if(w){const f=fit(s,w.dir);h+=`<p style="margin:0 0 6px"><b>${esc(w.name)}</b> faces ${DNAME[w.dir].toLowerCase()}: <span class="tox ${f?'good':'bad'}">${['not a great match','works','a great match'][f]}</span>.</p>`}
+  const best=ws.filter(x=>fit(s,x.dir)===2&&x.id!==p.win);
+  if(ws.length)h+=best.length?`<p class="note" style="margin:0">${w&&fit(s,w.dir)===2?'Also good':'Best of your windows'}: ${best.map(x=>esc(x.name)+' ('+DNAME[x.dir]+')').join(', ')}.</p>`:(w&&fit(s,w.dir)===2?'':'<p class="note" style="margin:0">None of your windows is ideal; pick the brightest one and see the tip above.</p>');
+  else h+='<p class="note" style="margin:0">Add your windows in the Sunlight tab to get a specific pick.</p>';
+  return h}
+function detail(id){const p=plants[id];if(!p)return close();const s=BY[p.sp]||BY.other,st=status(p),fs=feedStatus(p),w=winOf(p),wat=p.medium==='water';
+  const log=[...(p.log||[])].sort((a,b)=>b.d.localeCompare(a.d));
+  openSheet(`<div class="top"><span></span><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="hero"><div class="ph">${photo(p,90)}</div><div><h2>${esc(p.nick)}</h2><div class="note">${esc(p.sp==='other'?(p.custom||'Other plant'):s.name)}${p.variety?' · '+esc(p.variety):''}${p.loc?' · '+esc(p.loc):''}${w?' · '+esc(w.name)+' ('+DNAME[w.dir]+')':''} · in ${MED[p.medium||'soil'].toLowerCase()}</div>
+  <p style="margin:8px 0 0"><span class="pill ${st.cls}">${st.txt}</span> ${fs?`<span class="pill ${fs.cls}">${fs.txt}</span> `:''}<span class="pill health h-${esc(p.health||'OK')}">${esc(p.health||'OK')}</span></p></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn water" data-water="${esc(p.id)}">${wat?'Water changed':'Watered today'}</button>${+p.feedEvery?`<button class="btn" data-feed="${esc(p.id)}">Fed today</button>`:''}<button class="btn ghost" data-edit="${esc(p.id)}">Edit</button></div>
+  <p class="note">${wat?'Change water':'Water'} every ${esc(p.every)} days${p.last?' · last '+fmt(p.last):''}${+p.feedEvery?` · feed every ${esc(p.feedEvery)} days${p.lastFed?' · last fed '+fmt(p.lastFed):''}`:' · no feeding scheduled'}</p>
+  ${p.notes?`<h4>Notes</h4><p style="white-space:pre-wrap;margin:0">${esc(p.notes)}</p>`:''}
+  <section><h4>Light</h4>${winAdvice(p,s)}</section>
+  <section><h4>Health log</h4><form class="f" id="lf"><div class="two"><select id="l-type" aria-label="Entry type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input type="date" id="l-d" value="${today()}" max="${today()}" aria-label="Date"></div>
+  <textarea id="l-t" placeholder="What did you notice or do? e.g. Leaves firmer, soil dry 2 inches down" style="min-height:60px"></textarea><button class="btn sm" type="submit" style="justify-self:start">Add to log</button></form>
+  <ul class="log">${log.length?log.map(l=>`<li class="t-${esc(l.type)}"><div><time>${fmt(l.d)} · ${esc(TYPES[l.type]||'Note')}</time>${esc(l.text)}</div><button class="del" data-dellog="${esc(l.id)}" aria-label="Delete entry">×</button></li>`).join(''):'<li><span class="note">No entries yet.</span></li>'}</ul></section>
+  <section><h4>Care guide: ${esc(s.name)}</h4>${careHtml(s,p.variety)}</section>
+  <section><button class="btn danger" data-del="${esc(p.id)}">Remove plant</button></section>`);
+  $('#lf').onsubmit=e=>{e.preventDefault();const type=$('#l-type').value,d=$('#l-d').value||today(),text=$('#l-t').value.trim()||TYPES[type];
+    const n={...p,log:[...(p.log||[]),{id:uid(),d,type,text}]};if((type==='water'||type==='change')&&(!n.last||d>n.last))n.last=d;if(type==='feed'&&(!n.lastFed||d>n.lastFed))n.lastFed=d;if(type==='better'&&n.health==='Recovering')n.health='OK';save(n);detail(id)};
+}
+function water(id){const p=plants[id];const t=today(),w=p.medium==='water';if(p.last===t){toast('Already logged today');return}
+  undo=null;save({...p,last:t,log:[...(p.log||[]),{id:uid(),d:t,type:w?'change':'water',text:w?'Water changed':'Watered'}]});toast(p.nick+(w?': water changed':' watered'))}
+function feed(id){const p=plants[id];const t=today();if(p.lastFed===t){toast('Already logged today');return}
+  undo=null;save({...p,lastFed:t,log:[...(p.log||[]),{id:uid(),d:t,type:'feed',text:'Fertilized'}]});toast(p.nick+' fed')}
+function saveSettings(){renderWin();render();kput('settings',settings);touch()}
+function compass(){const C=150,R=104,ws=settings.windows,sunDir=settings.hemi==='S'?'N':'S';
+  const pt=(i,r)=>{const a=(i*45-90)*Math.PI/180;return [C+r*Math.cos(a),C+r*Math.sin(a)]};
+  let g=`<circle cx="${C}" cy="${C}" r="${R+26}" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>`;
+  const si=DIRS.indexOf(sunDir);
+  g+=`<path d="M${pt(si-1.5,R+26).join(' ')}A${R+26} ${R+26} 0 0 1 ${pt(si+1.5,R+26).join(' ')}" fill="none" stroke="var(--due)" stroke-width="10" stroke-linecap="round" opacity=".9"/>`;
+  g+=`<polygon points="${C},${C-R+18} ${C+12},${C} ${C},${C-8} ${C-12},${C}" fill="var(--warn)"/><polygon points="${C},${C+R-18} ${C+12},${C} ${C},${C+8} ${C-12},${C}" fill="var(--mute)"/><circle cx="${C}" cy="${C}" r="5" fill="var(--ink)"/>`;
+  DIRS.forEach((d,i)=>{const n=ws.filter(w=>w.dir===d).length,[x,y]=pt(i,R),big=i%2===0;
+    g+=n?`<circle cx="${x}" cy="${y}" r="17" fill="var(--water)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${d}</text><circle cx="${x+13}" cy="${y-13}" r="9" fill="var(--leaf2)"/><text x="${x+13}" y="${y-9}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${n}</text>`
+      :`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="${big?16:12}" font-weight="${big?700:500}" fill="var(--${big?'ink':'mute'})">${d}</text>`});
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="Compass showing your windows" style="width:100%;max-width:340px;display:block;margin:0 auto">${g}</svg>
+  <p class="note" style="text-align:center;margin:4px 0 0">Blue: your windows. Yellow arc: the sunny side of the house (${settings.hemi==='S'?'north':'south'}).</p>`}
+function renderWin(){const ws=settings.windows,list=Object.values(plants);
+  $('#v-windows').innerHTML=`<div class="wgrid"><div>${compass()}
+    <div class="chips" style="justify-content:center;margin-top:12px"><button data-hemi="N" aria-pressed="${settings.hemi!=='S'}">Northern hemisphere</button><button data-hemi="S" aria-pressed="${settings.hemi==='S'}">Southern hemisphere</button></div></div>
+  <div><h2 style="font-size:28px;margin-bottom:6px">Your windows</h2>
+    <p class="note" style="margin-top:0">To find which way a window faces, stand at it looking out and open your phone's compass (the Compass app on iPhone, or the compass in Google Maps on Android). The direction you face is the window's direction.</p>
+    <form class="f" id="wf"><div class="two"><label>Window name<input id="w-name" placeholder="e.g. Kitchen window"></label>
+    <label>It faces<select id="w-dir">${DIRS.map(d=>`<option value="${d}">${DNAME[d]}</option>`).join('')}</select></label></div>
+    <p class="note" id="w-hint" style="margin:0">${DSUN.N}</p><button class="btn" type="submit" style="justify-self:start">Add window</button></form>
+    <ul class="log" style="margin-top:14px">${ws.length?ws.map(w=>{const here=list.filter(p=>p.win===w.id),love=list.filter(p=>p.win!==w.id&&fit(BY[p.sp]||BY.other,w.dir)===2);
+      return `<li><div><b>${esc(w.name)}</b> · ${DNAME[w.dir]}<span class="note" style="display:block">${DSUN[flip(w.dir)]}</span>
+      ${here.length?`<span style="display:block;font-size:15px">Here now: ${here.map(p=>esc(p.nick)+(fit(BY[p.sp]||BY.other,w.dir)?'':' (not ideal)')).join(', ')}</span>`:''}
+      ${love.length?`<span style="display:block;font-size:15px">Would love it: ${love.map(p=>esc(p.nick)).join(', ')}</span>`:''}</div><button class="del" data-delwin="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">×</button></li>`}).join(''):'<li><span class="note">No windows yet. Add the ones near your plants.</span></li>'}</ul></div></div>`;
+  const dir=$('#w-dir');dir.onchange=()=>$('#w-hint').textContent=DSUN[flip(dir.value)];$('#w-hint').textContent=DSUN[flip(dir.value)];
+  $('#wf').onsubmit=e=>{e.preventDefault();settings={...settings,windows:[...ws,{id:uid(),name:$('#w-name').value.trim()||DNAME[dir.value]+' window',dir:dir.value}]};saveSettings()};
+}
+
+let tt;function toast(m){$('#tmsg').textContent=m;$('#tundo').hidden=!undo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undo=null},5000)}
+$('#tundo').onclick=()=>{if(undo){save(undo);undo=null}$('#toast').classList.remove('on')};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-water],[data-feed],[data-edit],[data-del],[data-dellog],[data-close],[data-addsp],[data-hemi],[data-delwin]');if(!t)return;
+  const d=t.dataset;
+  if('close' in d)close();
+  else if(d.water){water(d.water);if(bg.classList.contains('on'))detail(d.water)}
+  else if(d.feed){feed(d.feed);if(bg.classList.contains('on'))detail(d.feed)}
+  else if(d.hemi){settings={...settings,hemi:d.hemi};saveSettings()}
+  else if(d.delwin){settings={...settings,windows:settings.windows.filter(w=>w.id!==d.delwin)};saveSettings()}
+  else if(d.open)detail(d.open);
+  else if(d.edit)form(plants[d.edit],false);
+  else if(d.del){close();remove(d.del)}
+  else if(d.dellog){const id=sh.querySelector('[data-edit]').dataset.edit,p=plants[id];save({...p,log:p.log.filter(l=>l.id!==d.dellog)});detail(id)}
+  else if(d.addsp){const s=BY[d.addsp];form({id:uid(),sp:s.id,variety:'',nick:s.name.split(' (')[0],loc:'',every:s.days,last:'',health:'OK',notes:'',log:[],created:today(),medium:'soil',feedEvery:s.feedDays,lastFed:'',winterPause:true,win:''},true)}
+});
+$('#fab').onclick=()=>form({id:uid(),sp:'pothos',variety:'',nick:'',loc:'',every:8,last:'',health:'OK',notes:'',log:[],created:today(),medium:'soil',feedEvery:30,lastFed:'',winterPause:true,win:''},true);
+$('#q').addEventListener('input',renderLib);
+
+function route(){const h=location.hash,v=h==="#library"?"library":h==="#sunlight"?"windows":"plants";
+  ['plants','library','windows'].forEach(k=>{$('#v-'+k).hidden=k!==v;$('#t-'+k).toggleAttribute('aria-current',k===v)});$('#fab').hidden=v==='windows'}
+window.addEventListener('hashchange',route);route();renderLib();render();renderWin();
+
+// Re-draw "due" badges when the app is reopened on a new day.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode!=='loading'){render();renderWin()}});
+
+(async()=>{
+  try{idb=await openDB()}catch(e){idb=null}
+  try{
+    let p=await kget('plants'),s=await kget('settings'),m=await kget('meta');
+        plants=p||{};
+    if(s&&Array.isArray(s.windows))settings={hemi:s.hemi==='S'?'S':'N',windows:s.windows.filter(w=>w&&DIRS.includes(w.dir))};
+    if(m)meta={...meta,...m};
+  }catch(e){plants={}}
+  mode='local';render();renderWin();backupNote();
+  if(!idb)storeNote('This browser is not allowing the app to save properly (private browsing can do this). Open it in a normal tab or from your home screen.');
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
